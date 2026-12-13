@@ -1,32 +1,29 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/models.dart';
 import '../../../shared/widgets/passport_stamp.dart';
 import '../../../shared/widgets/round_icon_button.dart';
 import '../../../theme/atlas_colors.dart';
 import '../../../theme/atlas_text.dart';
 import '../quiz_controller.dart';
 
-/// Экран итога: счёт, штамп страны, повтор или переход в паспорт.
+/// Итог квиза: счёт, штамп «ALA», повтор или переход в «Мои места».
 class QuizResultView extends StatelessWidget {
   const QuizResultView({
     super.key,
-    required this.country,
     required this.score,
     required this.total,
     required this.date,
     required this.onClose,
     required this.onRestart,
-    required this.onOpenPassport,
+    required this.onOpenMyPlaces,
   });
 
-  final Country country;
   final int score;
   final int total;
   final DateTime date;
   final VoidCallback onClose;
   final VoidCallback onRestart;
-  final VoidCallback onOpenPassport;
+  final VoidCallback onOpenMyPlaces;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +42,7 @@ class QuizResultView extends StatelessWidget {
                   onPressed: onClose,
                 ),
                 const SizedBox(height: 32),
-                Text(
-                  'КВИЗ ПРОЙДЕН · ${country.name.toUpperCase()}',
-                  style: AtlasText.mono,
-                ),
+                Text('КВИЗ ПРОЙДЕН · АЛМАТЫ', style: AtlasText.mono),
                 const SizedBox(height: 8),
                 Semantics(
                   label: 'Результат: $score из $total',
@@ -70,17 +64,17 @@ class QuizResultView extends StatelessWidget {
                 const SizedBox(height: 32),
                 Center(
                   child: PassportStamp(
-                    code: country.code,
+                    code: 'ALA',
                     size: 180,
                     angleDegrees: -10,
-                    top: 'ATLAS · ${country.nativeName}',
+                    top: 'ATLAS · АЛМАТЫ',
                     bottom: stampDateLabel(date),
                   ),
                 ),
                 const SizedBox(height: 20),
                 Center(
                   child: Text(
-                    'Штамп добавлен в паспорт',
+                    'Результат сохранён в «Моих местах»',
                     style: AtlasText.bodySized(14, color: AtlasColors.muted),
                   ),
                 ),
@@ -97,8 +91,8 @@ class QuizResultView extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: FilledButton(
-                        onPressed: onOpenPassport,
-                        child: const Text('В паспорт'),
+                        onPressed: onOpenMyPlaces,
+                        child: const Text('Мои места'),
                       ),
                     ),
                   ],

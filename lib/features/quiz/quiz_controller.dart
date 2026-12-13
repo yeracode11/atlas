@@ -68,9 +68,9 @@ class QuizController extends ChangeNotifier {
 String scoreNote(int score, int total) {
   if (total == 0) return '';
   final ratio = score / total;
-  if (ratio == 1) return 'Идеально. Ты знаешь эту страну как местный.';
-  if (ratio >= 0.8) return 'Почти идеально. Одна ошибка — не в счёт.';
+  if (ratio == 1) return 'Идеально. Ты знаешь Алматы как местный.';
+  if (ratio >= 0.8) return 'Почти идеально. Пара ошибок — не в счёт.';
   if (ratio >= 0.6) return 'Хороший результат. Ещё немного до идеала.';
-  if (ratio >= 0.4) return 'Неплохо. Загляни в карточки и пройди ещё раз.';
-  return 'Начни с карточек страны — и попробуй снова.';
+  if (ratio >= 0.4) return 'Неплохо. Загляни в карточки мест и пройди ещё раз.';
+  return 'Начни с карточек мест — и попробуй снова.';
 }

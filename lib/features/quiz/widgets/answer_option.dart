@@ -40,6 +40,7 @@ class AnswerOption extends StatelessWidget {
         enabled: onTap != null,
         label: '$letter. $text$stateLabel',
         excludeSemantics: true,
+        onTap: onTap,
         child: Material(
           color: background,
           shape: RoundedRectangleBorder(

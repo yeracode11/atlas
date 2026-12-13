@@ -1,32 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models.dart';
-import '../../../shared/widgets/atlas_progress_bar.dart';
-import '../../../shared/widgets/country_flag.dart';
 import '../../../theme/atlas_colors.dart';
 import '../../../theme/atlas_text.dart';
 
-/// Большая тёмная карточка «Страна недели».
-class FeaturedCountryCard extends StatelessWidget {
-  const FeaturedCountryCard({
+/// Большая тёмная карточка «Место дня».
+class FeaturedPlaceCard extends StatelessWidget {
+  const FeaturedPlaceCard({
     super.key,
-    required this.country,
-    required this.opened,
+    required this.place,
     required this.onTap,
   });
 
-  final Country country;
-  final int opened;
+  final Place place;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final total = country.cardCount;
     return Semantics(
       button: true,
-      label: 'Страна недели: ${country.name}. ${country.summary}. '
-          'Открыто $opened из $total карточек',
+      label: 'Место дня: ${place.name}. ${place.summary}',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: AtlasColors.ink,
         borderRadius: BorderRadius.circular(24),
@@ -34,21 +29,21 @@ class FeaturedCountryCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 210),
+            constraints: const BoxConstraints(minHeight: 196),
             child: Stack(
               children: [
                 PositionedDirectional(
-                  end: -14,
-                  bottom: -34,
+                  end: -10,
+                  bottom: -30,
                   child: Text(
-                    country.code,
+                    place.heroValue,
                     textScaler: TextScaler.noScaling,
                     style: AtlasText.display(
-                      150,
+                      128,
                       weight: FontWeight.w700,
                       color: AtlasColors.inkRaised,
                       letterSpacing: -8,
-                      lineHeight: 150,
+                      lineHeight: 128,
                     ),
                   ),
                 ),
@@ -62,19 +57,23 @@ class FeaturedCountryCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'СТРАНА НЕДЕЛИ',
+                              'МЕСТО ДНЯ · ${place.category.label.toUpperCase()}',
                               style: AtlasText.monoSized(
                                 12,
                                 color: AtlasColors.onInkFaint,
                               ),
                             ),
                           ),
-                          CountryFlag(code: country.code, width: 36),
+                          const Icon(
+                            Icons.arrow_forward,
+                            size: 20,
+                            color: AtlasColors.onInk,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 56),
+                      const SizedBox(height: 64),
                       Text(
-                        country.name,
+                        place.name,
                         style: AtlasText.display(
                           32,
                           color: AtlasColors.onInk,
@@ -84,33 +83,11 @@ class FeaturedCountryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        country.summary,
+                        '${place.summary} · ${place.shortMetric}',
                         style: AtlasText.bodySized(
                           14,
                           color: AtlasColors.onInkMuted,
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AtlasProgressBar(
-                              value: total == 0 ? 0 : opened / total,
-                              height: 6,
-                              trackColor: AtlasColors.inkTrack,
-                              fillColor: AtlasColors.onInk,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            '$opened/$total карточек',
-                            style: AtlasText.monoSized(
-                              12,
-                              color: AtlasColors.onInkMuted,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),

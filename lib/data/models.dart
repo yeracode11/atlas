@@ -1,50 +1,80 @@
-enum Region {
-  asia('Азия'),
-  europe('Европа'),
-  africa('Африка'),
-  americas('Америка');
+enum PlaceCategory {
+  mountains('Горы'),
+  city('Город'),
+  culture('Культура');
 
-  const Region(this.label);
+  const PlaceCategory(this.label);
 
   final String label;
 }
 
-/// Тип карточки внутри страны — нужен, чтобы строить стабильные ключи прогресса.
-enum CardKind { place, dish, phrase }
-
-class CountryFact {
-  const CountryFact(this.label, this.value);
+class PlaceFact {
+  const PlaceFact(this.label, this.value);
 
   final String label;
   final String value;
 }
 
-class Place {
-  const Place({
-    required this.tag,
-    required this.name,
-    required this.where,
-    required this.fact,
-  });
-
-  final String tag;
-  final String name;
-  final String where;
-  final String fact;
-}
-
-class Dish {
-  const Dish({required this.name, required this.description});
+/// Точка внутри места: что именно стоит посмотреть.
+class Spot {
+  const Spot(this.name, this.description);
 
   final String name;
   final String description;
 }
 
-class Phrase {
-  const Phrase({required this.original, required this.translation});
+class Place {
+  const Place({
+    required this.id,
+    required this.number,
+    required this.code,
+    required this.name,
+    required this.nativeName,
+    required this.category,
+    required this.latitude,
+    required this.longitude,
+    required this.heroValue,
+    required this.heroUnit,
+    required this.shortMetric,
+    required this.summary,
+    required this.description,
+    required this.facts,
+    required this.spots,
+    required this.didYouKnow,
+    this.featured = false,
+  });
 
-  final String original;
-  final String translation;
+  /// Стабильный ключ для прогресса и навигации.
+  final String id;
+  final int number;
+
+  /// Три буквы для штампа: «КОК», «МЕД».
+  final String code;
+  final String name;
+
+  /// Название на казахском; `null`, если совпадает с русским.
+  final String? nativeName;
+  final PlaceCategory category;
+  final double latitude;
+  final double longitude;
+
+  /// Крупная цифра на карточке места («1100») и подпись к ней.
+  final String heroValue;
+  final String heroUnit;
+
+  /// Короткая метрика для списков: «1100 м», «с 1907 года».
+  final String shortMetric;
+  final String summary;
+  final String description;
+  final List<PlaceFact> facts;
+  final List<Spot> spots;
+  final String didYouKnow;
+  final bool featured;
+
+  String get numberLabel => number.toString().padLeft(2, '0');
+
+  String get coordinatesLabel =>
+      '${latitude.toStringAsFixed(3)}, ${longitude.toStringAsFixed(3)}';
 }
 
 class QuizQuestion {
@@ -65,72 +95,4 @@ class QuizQuestion {
   final String fact;
 
   String get answer => options[answerIndex];
-}
-
-class Country {
-  const Country({
-    required this.code,
-    required this.name,
-    required this.aboutName,
-    required this.nativeName,
-    required this.region,
-    required this.subtitle,
-    required this.latitude,
-    required this.longitude,
-    required this.capital,
-    required this.currency,
-    required this.language,
-    required this.timeZone,
-    required this.places,
-    required this.dishes,
-    required this.phrases,
-    required this.quiz,
-    this.featured = false,
-  });
-
-  /// ISO 3166-1 alpha-2.
-  final String code;
-  final String name;
-
-  /// «о Японии», «об Италии» — для текстов вроде «Проверь, что знаешь …».
-  final String aboutName;
-  final String nativeName;
-  final Region region;
-  final String subtitle;
-  final String latitude;
-  final String longitude;
-  final String capital;
-  final String currency;
-  final String language;
-  final String timeZone;
-  final List<Place> places;
-  final List<Dish> dishes;
-  final List<Phrase> phrases;
-  final List<QuizQuestion> quiz;
-  final bool featured;
-
-  List<CountryFact> get facts => [
-        CountryFact('СТОЛИЦА', capital),
-        CountryFact('ВАЛЮТА', currency),
-        CountryFact('ЯЗЫК', language),
-        CountryFact('ВРЕМЯ', timeZone),
-      ];
-
-  String get summary => '$capital · $timeZone · $currency';
-
-  int get cardCount => places.length + dishes.length + phrases.length;
-
-  String cardKey(CardKind kind, int index) => '$code/${kind.name}/$index';
-
-  Iterable<String> get cardKeys sync* {
-    for (var i = 0; i < places.length; i++) {
-      yield cardKey(CardKind.place, i);
-    }
-    for (var i = 0; i < dishes.length; i++) {
-      yield cardKey(CardKind.dish, i);
-    }
-    for (var i = 0; i < phrases.length; i++) {
-      yield cardKey(CardKind.phrase, i);
-    }
-  }
 }

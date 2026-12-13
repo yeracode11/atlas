@@ -17,6 +17,9 @@ abstract final class AtlasColors {
   static const Color lockedStamp = Color(0xFFB3AFA4);
   static const Color disabled = Color(0xFFE4E1D8);
 
+  /// Фон карты, пока грузятся тайлы.
+  static const Color mapBackground = Color(0xFFECE8DD);
+
   static const Color accent = Color(0xFFC83A14);
   static const Color stampBlue = Color(0xFF1D4ED8);
 

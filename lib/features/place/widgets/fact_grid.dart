@@ -4,11 +4,11 @@ import '../../../data/models.dart';
 import '../../../theme/atlas_colors.dart';
 import '../../../theme/atlas_text.dart';
 
-/// Сетка 2×N с ключевыми фактами о стране.
+/// Сетка 2×N с ключевыми фактами о месте.
 class FactGrid extends StatelessWidget {
   const FactGrid({super.key, required this.facts});
 
-  final List<CountryFact> facts;
+  final List<PlaceFact> facts;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class FactGrid extends StatelessWidget {
 class _FactTile extends StatelessWidget {
   const _FactTile({required this.fact});
 
-  final CountryFact fact;
+  final PlaceFact fact;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,7 @@ class _FactTile extends StatelessWidget {
           children: [
             Text(fact.label, style: AtlasText.monoSized(11)),
             const SizedBox(height: 10),
-            Text(fact.value, style: AtlasText.title),
+            Text(fact.value, style: AtlasText.display(16, lineHeight: 21)),
           ],
         ),
       ),

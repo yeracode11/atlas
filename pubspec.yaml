@@ -1,16 +1,18 @@
 name: atlas
-description: "Atlas — MVP приложения о путешествиях: карточки стран, квизы и паспорт со штампами."
+description: "Atlas — гид по достопримечательностям Алматы: карточки мест, карта, квиз и штампы."
 publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.6.0
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_map: ^8.0.0
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:

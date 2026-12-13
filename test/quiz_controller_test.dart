@@ -1,5 +1,5 @@
-import 'package:atlas/data/countries.dart';
-import 'package:atlas/data/models.dart';
+import 'package:atlas/data/almaty_quiz.dart';
+import 'package:atlas/data/places.dart';
 import 'package:atlas/data/progress_store.dart';
 import 'package:atlas/features/quiz/quiz_controller.dart';
 import 'package:atlas/shared/ru_plural.dart';
@@ -9,7 +9,7 @@ void main() {
   group('QuizController', () {
     late QuizController quiz;
 
-    setUp(() => quiz = QuizController(countryByCode('JP').quiz));
+    setUp(() => quiz = QuizController(almatyQuiz));
     tearDown(() => quiz.dispose());
 
     test('counts only correct answers and finishes after the last question',
@@ -56,47 +56,54 @@ void main() {
   });
 
   group('content', () {
-    test('every country has a valid quiz and unique code', () {
-      final codes = countries.map((c) => c.code).toSet();
-      expect(codes.length, countries.length);
-      for (final country in countries) {
-        expect(country.quiz, isNotEmpty, reason: country.code);
-        for (final q in country.quiz) {
-          expect(q.answerIndex, inInclusiveRange(0, q.options.length - 1),
-              reason: '${country.code}: ${q.question}');
-          expect(q.options.toSet().length, q.options.length,
-              reason: '${country.code}: ${q.question}');
-        }
+    test('quiz questions are well-formed', () {
+      for (final q in almatyQuiz) {
+        expect(q.answerIndex, inInclusiveRange(0, q.options.length - 1),
+            reason: q.question);
+        expect(q.options.toSet().length, q.options.length, reason: q.question);
       }
-      expect(countries.where((c) => c.featured), hasLength(1));
+    });
+
+    test('places have unique ids, codes and numbers inside Almaty area', () {
+      expect(places.map((p) => p.id).toSet().length, places.length);
+      expect(places.map((p) => p.code).toSet().length, places.length);
+      expect(places.map((p) => p.number).toSet().length, places.length);
+      expect(places.where((p) => p.featured), hasLength(1));
+      for (final place in places) {
+        expect(place.latitude, inInclusiveRange(42.9, 43.4), reason: place.id);
+        expect(place.longitude, inInclusiveRange(76.7, 77.2), reason: place.id);
+        expect(place.facts, isNotEmpty, reason: place.id);
+        expect(place.spots, isNotEmpty, reason: place.id);
+      }
     });
   });
 
   group('ProgressStore', () {
     test('keeps the best quiz score', () {
       final store = ProgressStore();
-      store.recordQuiz('JP', score: 4, total: 5, at: DateTime(2026, 12, 1));
-      store.recordQuiz('JP', score: 2, total: 5, at: DateTime(2026, 12, 2));
-      expect(store.stampFor('JP')!.score, 4);
+      store.recordQuiz(6);
+      store.recordQuiz(3);
+      expect(store.bestQuizScore, 6);
     });
 
-    test('tracks opened cards per country', () {
+    test('toggles a visit on and off', () {
       final store = ProgressStore();
-      final jp = countryByCode('JP');
-      store.openCard(jp.cardKey(CardKind.place, 0));
-      store.openCard(jp.cardKey(CardKind.place, 0));
-      expect(store.openedFor(jp), 1);
-      expect(store.openedOfKind(jp, CardKind.place), 1);
-      expect(store.progressFor(jp), closeTo(1 / jp.cardCount, 1e-9));
+      final at = DateTime(2026, 12, 14);
+      store.toggleVisit('koktobe', at: at);
+      expect(store.isVisited('koktobe'), isTrue);
+      expect(store.visitedAt('koktobe'), at);
+      store.toggleVisit('koktobe', at: at);
+      expect(store.isVisited('koktobe'), isFalse);
+      expect(store.visitedCount, 0);
     });
   });
 
   test('pluralRu', () {
-    expect(pluralRu(1, 'день', 'дня', 'дней'), 'день');
-    expect(pluralRu(3, 'день', 'дня', 'дней'), 'дня');
-    expect(pluralRu(5, 'день', 'дня', 'дней'), 'дней');
-    expect(pluralRu(11, 'день', 'дня', 'дней'), 'дней');
-    expect(pluralRu(21, 'день', 'дня', 'дней'), 'день');
-    expect(pluralRu(112, 'день', 'дня', 'дней'), 'дней');
+    expect(pluralRu(1, 'место', 'места', 'мест'), 'место');
+    expect(pluralRu(3, 'место', 'места', 'мест'), 'места');
+    expect(pluralRu(9, 'место', 'места', 'мест'), 'мест');
+    expect(pluralRu(11, 'место', 'места', 'мест'), 'мест');
+    expect(pluralRu(21, 'место', 'места', 'мест'), 'место');
+    expect(pluralRu(112, 'место', 'места', 'мест'), 'мест');
   });
 }

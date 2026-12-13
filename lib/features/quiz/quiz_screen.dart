@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_nav.dart';
+import '../../app/navigation.dart';
 import '../../app/scopes.dart';
-import '../../data/countries.dart';
+import '../../data/almaty_quiz.dart';
 import '../../data/models.dart';
 import '../../shared/widgets/round_icon_button.dart';
 import '../../theme/atlas_colors.dart';
@@ -10,12 +12,17 @@ import 'quiz_controller.dart';
 import 'widgets/answer_option.dart';
 import 'widgets/quiz_result_view.dart';
 
+/// Квиз про Алматы: вопросы по одному, разбор ответа, итог.
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key, required this.code, this.clock = DateTime.now});
+  const QuizScreen({
+    super.key,
+    this.questions = almatyQuiz,
+    this.clock = DateTime.now,
+  });
 
-  final String code;
+  final List<QuizQuestion> questions;
 
-  /// Источник времени для даты штампа (подменяется в тестах).
+  /// Источник времени для даты на штампе (подменяется в тестах).
   final DateTime Function() clock;
 
   @override
@@ -23,8 +30,7 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
-  late final Country _country = countryByCode(widget.code);
-  late final QuizController _quiz = QuizController(_country.quiz);
+  late final QuizController _quiz = QuizController(widget.questions);
   DateTime? _finishedAt;
 
   @override
@@ -42,26 +48,14 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _onQuizChanged() {
     if (_quiz.isDone && _finishedAt == null) {
-      final now = widget.clock();
-      _finishedAt = now;
-      ProgressScope.read(context).recordQuiz(
-        _country.code,
-        score: _quiz.score,
-        total: _quiz.total,
-        at: now,
-      );
+      _finishedAt = widget.clock();
+      ProgressScope.read(context).recordQuiz(_quiz.score);
     } else if (!_quiz.isDone) {
       _finishedAt = null;
     }
   }
 
   void _close() => Navigator.of(context).maybePop();
-
-  void _openPassport() {
-    final tabs = ShellTabs.read(context);
-    Navigator.of(context).popUntil((route) => route.isFirst);
-    tabs.value = ShellTabs.passport;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,20 +67,15 @@ class _QuizScreenState extends State<QuizScreen> {
             final finishedAt = _finishedAt;
             if (_quiz.isDone && finishedAt != null) {
               return QuizResultView(
-                country: _country,
                 score: _quiz.score,
                 total: _quiz.total,
                 date: finishedAt,
                 onClose: _close,
                 onRestart: _quiz.restart,
-                onOpenPassport: _openPassport,
+                onOpenMyPlaces: () => goToTab(context, AppNav.myPlaces),
               );
             }
-            return _QuestionView(
-              country: _country,
-              quiz: _quiz,
-              onClose: _close,
-            );
+            return _QuestionView(quiz: _quiz, onClose: _close);
           },
         ),
       ),
@@ -95,15 +84,10 @@ class _QuizScreenState extends State<QuizScreen> {
 }
 
 class _QuestionView extends StatelessWidget {
-  const _QuestionView({
-    required this.country,
-    required this.quiz,
-    required this.onClose,
-  });
+  const _QuestionView({required this.quiz, required this.onClose});
 
   static const _letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-  final Country country;
   final QuizController quiz;
   final VoidCallback onClose;
 
@@ -147,10 +131,7 @@ class _QuestionView extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 28),
-                Text(
-                  '${country.name.toUpperCase()} · ${question.topic}',
-                  style: AtlasText.mono,
-                ),
+                Text('АЛМАТЫ · ${question.topic}', style: AtlasText.mono),
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 96),
